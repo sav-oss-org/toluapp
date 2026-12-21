@@ -32,6 +32,10 @@
 
 rawtype = type
 
+-- Lua 5.2+ replacements for globals removed after Lua 5.1
+loadstring = load
+unpack = table.unpack
+
 function do_ (f, err)
   if not f then print(err); return end
   local a,b = pcall(f)
@@ -46,9 +50,21 @@ function dostring(s) return do_(loadstring(s)) end
 -------------------------------------------------------------------
 -- Table library
 local tab = table
-foreach = tab.foreach
-foreachi = tab.foreachi
-getn = tab.getn
+-- table.foreach/foreachi/getn were removed in Lua 5.2, provide them
+foreach = function (t, f)
+  for k, v in pairs(t) do
+    local r = f(k, v)
+    if r then return r end
+  end
+end
+foreachi = function (t, f)
+  for i = 1, #t do
+    local r = f(i, t[i])
+    if r then return r end
+  end
+end
+getn = function (t) return #t end
+table.getn = table.getn or getn
 tinsert = tab.insert
 tremove = tab.remove
 sort = tab.sort
@@ -69,19 +85,19 @@ abs = math.abs
 acos = function (x) return math.deg(math.acos(x)) end
 asin = function (x) return math.deg(math.asin(x)) end
 atan = function (x) return math.deg(math.atan(x)) end
-atan2 = function (x,y) return math.deg(math.atan2(x,y)) end
+atan2 = function (x,y) return math.deg(math.atan(x,y)) end
 ceil = math.ceil
 cos = function (x) return math.cos(math.rad(x)) end
 deg = math.deg
 exp = math.exp
 floor = math.floor
 frexp = math.frexp
-ldexp = math.ldexp
+ldexp = function (m,e) return m * 2^e end
 log = math.log
-log10 = math.log10
+log10 = function (x) return math.log(x, 10) end
 max = math.max
 min = math.min
-mod = math.mod
+mod = math.fmod
 PI = math.pi
 --??? pow = math.pow  
 rad = math.rad
@@ -177,17 +193,19 @@ end
 
 function read (...)
   local f = _INPUT
-  if rawtype(arg[1]) == 'userdata' then
-    f = tab.remove(arg, 1)
+  local a = {...}
+  if rawtype(a[1]) == 'userdata' then
+    f = tab.remove(a, 1)
   end
-  return f:read(unpack(arg))
+  return f:read(unpack(a))
 end
 
 function write (...)
   local f = _OUTPUT
-  if rawtype(arg[1]) == 'userdata' then
-    f = tab.remove(arg, 1)
+  local a = {...}
+  if rawtype(a[1]) == 'userdata' then
+    f = tab.remove(a, 1)
   end
-  return f:write(unpack(arg))
+  return f:write(unpack(a))
 end
 
