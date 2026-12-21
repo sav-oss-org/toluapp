@@ -33,8 +33,8 @@
 rawtype = type
 
 -- Lua 5.2+ replacements for globals removed after Lua 5.1
-loadstring = load
-unpack = table.unpack
+loadstring = loadstring or load
+unpack = table.unpack or unpack
 
 function do_ (f, err)
   if not f then print(err); return end
